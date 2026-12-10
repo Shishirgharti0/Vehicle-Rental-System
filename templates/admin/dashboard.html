@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Overview of your vehicle rental business.</p>
+        </div>
+        <span class="dashboard-role">Administrator</span>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Total Customers</p>
+                <h2>{{ total_customers }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Total Staff</p>
+                <h2>{{ total_staff }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Total Vehicles</p>
+                <h2>{{ total_vehicles }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Total Bookings</p>
+                <h2>{{ total_bookings }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Available Vehicles</p>
+                <h2>{{ available_vehicles }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Active Rentals</p>
+                <h2>{{ active_rentals }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card revenue-card">
+            <div class="stat-info">
+                <p>Total Revenue</p>
+                <h2>£{{ "%.2f"|format(total_revenue) }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="admin-section">
+        <div class="section-heading">
+            <h2>Management Sections</h2>
+            <p>Access the main system management functions.</p>
+        </div>
+
+        <div class="management-grid">
+
+            <a href="{{ url_for('vehicle.manage_vehicles') }}"
+               class="management-card">
+                <h3>Manage Vehicles</h3>
+                <p>Add, update and manage vehicle information.</p>
+            </a>
+
+            <a href="{{ url_for('booking.manage_bookings') }}"
+               class="management-card">
+                <h3>Manage Bookings</h3>
+                <p>Review customer bookings and update their status.</p>
+            </a>
+
+            <a href="{{ url_for('rental.manage_rentals') }}"
+               class="management-card">
+                <h3>Manage Rentals</h3>
+                <p>Manage vehicle collection and return records.</p>
+            </a>
+
+            <a href="{{ url_for('payment.manage_payments') }}"
+               class="management-card">
+                <h3>Manage Payments</h3>
+                <p>Review and update customer payment records.</p>
+            </a>
+
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.manage_customers') }}"
+               class="management-card">
+                <h3>Manage Customers</h3>
+                <p>View customer accounts and account information.</p>
+            </a>
+
+            <a href="{{ url_for('admin.manage_staff') }}"
+               class="management-card">
+                <h3>Manage Staff</h3>
+                <p>View staff members and add new staff accounts.</p>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <div class="section-heading">
+            <h2>Recent Bookings</h2>
+            <a href="{{ url_for('booking.manage_bookings') }}"
+               class="view-all-link">View All Bookings</a>
+        </div>
+
+        {% if recent_bookings %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>#{{ booking.booking_id }}</td>
+
+                        <td>
+                            {{ booking.customer.user.full_name }}
+                        </td>
+
+                        <td>
+                            {{ booking.vehicle.brand }}
+                            {{ booking.vehicle.model }}
+                        </td>
+
+                        <td>
+                            {{ booking.pickup_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            {{ booking.return_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            £{{ "%.2f"|format(booking.total_amount) }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ booking.booking_status }}">
+                                {{ booking.booking_status|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <p>No bookings are available at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

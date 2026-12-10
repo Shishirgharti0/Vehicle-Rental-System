@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block title %}Server Error | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="error-container">
+
+        <div class="error-code">500</div>
+
+        <h1>Internal Server Error</h1>
+
+        <p>
+            Something went wrong while processing your request.
+            Please try again later. If the problem continues,
+            contact the system administrator.
+        </p>
+
+        <div class="error-actions">
+
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="window.location.reload();">
+                Try Again
+            </button>
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}"
+                       class="btn btn-secondary">
+                        Return to Dashboard
+                    </a>
+
+                {% elif current_user.role == 'staff' %}
+                    <a href="{{ url_for('rental.manage_rentals') }}"
+                       class="btn btn-secondary">
+                        Return to Rentals
+                    </a>
+
+                {% else %}
+                    <a href="{{ url_for('customer.dashboard') }}"
+                       class="btn btn-secondary">
+                        Return to Dashboard
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('index') }}"
+                   class="btn btn-secondary">
+                    Go to Home Page
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

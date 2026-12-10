@@ -1,0 +1,199 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Payments | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <!-- Page Heading -->
+
+    <div class="dashboard-heading">
+
+        <div>
+            <h1>My Payments</h1>
+            <p>Review and track your vehicle rental payment records.</p>
+        </div>
+
+        <a href="{{ url_for('customer.my_bookings') }}"
+           class="btn btn-secondary">
+            My Bookings
+        </a>
+
+    </div>
+
+
+    <!-- Payment Statistics -->
+
+    <div class="stats-grid payment-stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">01</div>
+            <div>
+                <h3>Total Payments</h3>
+                <p class="stat-number">{{ payments|length }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card revenue-card">
+            <div class="stat-icon">02</div>
+            <div>
+                <h3>Total Paid</h3>
+                <p class="stat-number">
+                    ${{ "%.2f"|format(total_paid|default(0)|float) }}
+                </p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">03</div>
+            <div>
+                <h3>Pending Amount</h3>
+                <p class="stat-number">
+                    ${{ "%.2f"|format(pending_amount|default(0)|float) }}
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Payment Records -->
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Payment History</h2>
+                <p>All payment transactions associated with your bookings.</p>
+            </div>
+
+            <span class="payment-count">
+                {{ payments|length }} Records
+            </span>
+
+        </div>
+
+
+        {% if payments %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Booking ID</th>
+                            <th>Vehicle</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>#{{ payment.payment_id }}</strong>
+                                </td>
+
+                                <td>
+                                    #{{ payment.booking_id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ payment.booking.vehicle.brand }}
+                                        {{ payment.booking.vehicle.model }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        ${{ "%.2f"|format(payment.amount|float) }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ payment.payment_method
+                                        |replace('_', ' ')
+                                        |title }}
+                                </td>
+
+                                <td>
+                                    {{ payment.payment_date.strftime('%d %b %Y') }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge {{ payment.payment_status }}">
+                                        {{ payment.payment_status|capitalize }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ url_for('payment.payment_details', payment_id=payment.payment_id) }}"
+                                       class="table-link">
+                                        View Details
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <!-- Empty Payment State -->
+
+            <div class="empty-state payment-empty-state">
+
+                <div class="empty-payment-icon">
+                    $
+                </div>
+
+                <h3>No Payment Records Yet</h3>
+
+                <p>
+                    You have not submitted any payment requests.
+                    Your payment history will appear here after you
+                    submit a payment for an eligible booking.
+                </p>
+
+                <a href="{{ url_for('customer.my_bookings') }}"
+                   class="btn btn-primary">
+                    View My Bookings
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}

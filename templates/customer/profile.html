@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>My Profile</h1>
+            <p>View and update your account information.</p>
+        </div>
+    </div>
+
+    <div class="profile-container">
+
+        <div class="profile-card">
+
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    {{ current_user.full_name[0]|upper }}
+                </div>
+
+                <div>
+                    <h2>{{ current_user.full_name }}</h2>
+                    <p>Customer Account</p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('customer.profile') }}"
+                  class="profile-form">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ current_user.full_name }}"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+
+                    <small>Email address cannot be changed here.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value="{{ current_user.phone or '' }}"
+                        maxlength="20"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="driving_license">Driving Licence</label>
+
+                    <input
+                        type="text"
+                        id="driving_license"
+                        value="{{ customer.driving_license }}"
+                        disabled
+                    >
+
+                    <small>Contact an administrator if this information needs correction.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Residential Address</label>
+
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="4"
+                    >{{ customer.address or '' }}</textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Changes
+                    </button>
+
+                    <a href="{{ url_for('customer.dashboard') }}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="profile-information">
+
+            <h3>Account Information</h3>
+
+            <div class="info-item">
+                <span>Account Type</span>
+                <strong>Customer</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Account Status</span>
+                <strong>{{ current_user.account_status|capitalize }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Registration Date</span>
+                <strong>
+                    {{ current_user.created_at.strftime('%d %b %Y') }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

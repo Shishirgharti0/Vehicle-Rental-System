@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Payments | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Payments</h1>
+            <p>View and manage customer payment transactions.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('payment.manage_payments') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by payment ID or booking ID"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <select name="status">
+                <option value="">All Payment Statuses</option>
+
+                {% for status in ['pending', 'completed', 'failed', 'refunded'] %}
+                <option value="{{ status }}"
+                    {% if request.args.get('status') == status %}selected{% endif %}>
+                    {{ status|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('payment.manage_payments') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if payments %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Transaction Reference</th>
+                        <th>Payment Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>#{{ payment.payment_id }}</td>
+
+                        <td>#{{ payment.booking.booking_id }}</td>
+
+                        <td>
+                            {{ payment.booking.customer.user.full_name }}
+                        </td>
+
+                        <td>
+                            £{{ "%.2f"|format(payment.amount) }}
+                        </td>
+
+                        <td>
+                            {{ payment.payment_method|replace('_', ' ')|capitalize }}
+                        </td>
+
+                        <td>
+                            {{ payment.transaction_reference or 'Not available' }}
+                        </td>
+
+                        <td>
+                            {% if payment.payment_date %}
+                                {{ payment.payment_date.strftime('%d %b %Y') }}
+                            {% else %}
+                                Not recorded
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ payment.payment_status }}">
+                                {{ payment.payment_status|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('payment.payment_details', payment_id=payment.payment_id) }}"
+                               class="btn btn-small btn-secondary">
+                                Details
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('payment.update_payment_status', payment_id=payment.payment_id) }}"
+                                  class="payment-status-form">
+
+                                <select name="payment_status"
+                                        aria-label="Payment status">
+                                    {% for status in ['pending', 'completed', 'failed', 'refunded'] %}
+                                    <option value="{{ status }}"
+                                        {% if payment.payment_status == status %}selected{% endif %}>
+                                        {{ status|capitalize }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-small btn-primary">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Payment Records Found</h3>
+            <p>No payment records match your search.</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

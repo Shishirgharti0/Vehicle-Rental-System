@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Staff | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Add New Staff Member</h1>
+            <p>Create a new employee account for the rental management system.</p>
+        </div>
+
+        <a href="{{ url_for('admin.manage_staff') }}"
+           class="btn btn-secondary">
+            Back to Staff
+        </a>
+    </div>
+
+    <div class="form-container admin-form-container">
+
+        <form method="POST"
+              action="{{ url_for('admin.add_staff') }}"
+              class="vehicle-form">
+
+            <div class="form-section">
+                <h2>Personal Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            placeholder="Enter full name"
+                            value="{{ request.form.get('full_name', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter email address"
+                            value="{{ request.form.get('email', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter phone number"
+                            value="{{ request.form.get('phone', '') }}"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Employment Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="employee_id">Employee ID</label>
+                        <input
+                            type="text"
+                            id="employee_id"
+                            name="employee_id"
+                            placeholder="e.g. EMP001"
+                            value="{{ request.form.get('employee_id', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department" required>
+                            <option value="">Select department</option>
+
+                            {% for department in ['Administration', 'Vehicle Management', 'Customer Service', 'Rental Operations', 'Finance'] %}
+                            <option value="{{ department }}"
+                                {% if request.form.get('department') == department %}selected{% endif %}>
+                                {{ department }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Account Credentials</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter password"
+                            minlength="8"
+                            required
+                        >
+                        <small>Password must contain at least 8 characters.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Create Staff Account
+                </button>
+
+                <a href="{{ url_for('admin.manage_staff') }}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}

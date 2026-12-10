@@ -1,0 +1,241 @@
+
+{% extends "base.html" %}
+
+{% block title %}Rental Details | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Rental Details</h1>
+            <p>View the complete information for this vehicle rental.</p>
+        </div>
+
+        <a href="{{ url_for('rental.manage_rentals') }}"
+           class="btn btn-secondary">
+            Back to Rentals
+        </a>
+    </div>
+
+    <div class="details-container">
+
+        <div class="details-card">
+            <h2>Rental Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Rental ID</span>
+                    <strong>#{{ rental.rental_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Booking ID</span>
+                    <strong>#{{ rental.booking.booking_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Rental Status</span>
+                    <strong>
+                        <span class="status-badge status-{{ rental.rental_status }}">
+                            {{ rental.rental_status|replace('_', ' ')|capitalize }}
+                        </span>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Actual Pickup Date</span>
+                    <strong>
+                        {% if rental.actual_pickup_date %}
+                            {{ rental.actual_pickup_date.strftime('%d %b %Y %H:%M') }}
+                        {% else %}
+                            Not started
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Actual Return Date</span>
+                    <strong>
+                        {% if rental.actual_return_date %}
+                            {{ rental.actual_return_date.strftime('%d %b %Y %H:%M') }}
+                        {% else %}
+                            Not returned
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h2>Customer Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Customer Name</span>
+                    <strong>{{ rental.booking.customer.user.full_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email Address</span>
+                    <strong>{{ rental.booking.customer.user.email }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phone Number</span>
+                    <strong>
+                        {{ rental.booking.customer.user.phone or 'Not provided' }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Driving Licence</span>
+                    <strong>{{ rental.booking.customer.driving_license }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h2>Vehicle Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ rental.booking.vehicle.brand }}
+                        {{ rental.booking.vehicle.model }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Registration Number</span>
+                    <strong>
+                        {{ rental.booking.vehicle.registration_number }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Vehicle Type</span>
+                    <strong>
+                        {{ rental.booking.vehicle.vehicle_type|capitalize }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Fuel Type</span>
+                    <strong>
+                        {{ rental.booking.vehicle.fuel_type|capitalize }}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h2>Mileage and Charges</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Starting Mileage</span>
+                    <strong>{{ rental.starting_mileage }} km</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Ending Mileage</span>
+                    <strong>
+                        {% if rental.ending_mileage is not none %}
+                            {{ rental.ending_mileage }} km
+                        {% else %}
+                            Not recorded
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Distance Travelled</span>
+                    <strong>
+                        {% if rental.ending_mileage is not none %}
+                            {{ rental.distance_travelled }} km
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Additional Charges</span>
+                    <strong>
+                        £{{ "%.2f"|format(rental.additional_charges or 0) }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Original Booking Amount</span>
+                    <strong>
+                        £{{ "%.2f"|format(rental.booking.total_amount) }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Total Amount Including Additional Charges</span>
+                    <strong>
+                        £{{ "%.2f"|format((rental.booking.total_amount or 0) + (rental.additional_charges or 0)) }}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h2>Booking Period</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Scheduled Pickup</span>
+                    <strong>
+                        {{ rental.booking.pickup_date.strftime('%d %b %Y') }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Scheduled Return</span>
+                    <strong>
+                        {{ rental.booking.return_date.strftime('%d %b %Y') }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Pickup Location</span>
+                    <strong>{{ rental.booking.pickup_location }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-actions">
+
+            {% if rental.rental_status == 'active' %}
+            <a href="{{ url_for('rental.return_vehicle', rental_id=rental.rental_id) }}"
+               class="btn btn-primary">
+                Process Vehicle Return
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('rental.manage_rentals') }}"
+               class="btn btn-secondary">
+                Back to Rental List
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

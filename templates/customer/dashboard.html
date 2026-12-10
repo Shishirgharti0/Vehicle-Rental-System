@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>Customer Dashboard</h1>
+            <p>Welcome back, {{ current_user.full_name }}.</p>
+        </div>
+
+        <a href="{{ url_for('customer.vehicles') }}"
+           class="btn btn-primary">
+            Browse Vehicles
+        </a>
+    </div>
+
+
+    <!-- Dashboard Statistics -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">01</div>
+            <div>
+                <h3>Total Bookings</h3>
+                <p class="stat-number">{{ total_bookings }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">02</div>
+            <div>
+                <h3>Active Bookings</h3>
+                <p class="stat-number">{{ active_bookings }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">03</div>
+            <div>
+                <h3>Available Vehicles</h3>
+                <p class="stat-number">{{ available_vehicles }}</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Quick Actions</h2>
+            <p>Access your main account services.</p>
+        </div>
+
+        <div class="quick-actions-grid">
+
+            <a href="{{ url_for('customer.vehicles') }}"
+               class="action-card">
+                <h3>Browse Vehicles</h3>
+                <p>Explore available rental vehicles.</p>
+                <span>View Vehicles</span>
+            </a>
+
+            <a href="{{ url_for('customer.my_bookings') }}"
+               class="action-card">
+                <h3>My Bookings</h3>
+                <p>View and manage your reservations.</p>
+                <span>View Bookings</span>
+            </a>
+
+            <a href="{{ url_for('payment.my_payments') }}"
+               class="action-card">
+                <h3>My Payments</h3>
+                <p>Review your booking payment records.</p>
+                <span>View Payments</span>
+            </a>
+
+            <a href="{{ url_for('customer.profile') }}"
+               class="action-card">
+                <h3>My Profile</h3>
+                <p>Update your personal information.</p>
+                <span>Edit Profile</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Recent Bookings -->
+    <section class="dashboard-section">
+
+        <div class="section-heading section-heading-row">
+
+            <div>
+                <h2>Recent Bookings</h2>
+                <p>Your latest vehicle reservations.</p>
+            </div>
+
+            <a href="{{ url_for('customer.my_bookings') }}"
+               class="text-link">
+                View All
+            </a>
+
+        </div>
+
+
+        {% if recent_bookings %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Vehicle</th>
+                            <th>Pickup Date</th>
+                            <th>Return Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for booking in recent_bookings %}
+
+                            <tr>
+
+                                <td>#{{ booking.booking_id }}</td>
+
+                                <td>
+                                    {{ booking.vehicle.brand }}
+                                    {{ booking.vehicle.model }}
+                                </td>
+
+                                <td>
+                                    {{ booking.pickup_date.strftime('%d %b %Y') }}
+                                </td>
+
+                                <td>
+                                    {{ booking.return_date.strftime('%d %b %Y') }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(booking.total_amount|float) }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge {{ booking.booking_status }}">
+                                        {{ booking.booking_status|capitalize }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for('booking.booking_details', booking_id=booking.booking_id) }}"
+                                       class="table-link">
+                                        Details
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No Bookings Yet</h3>
+                <p>You have not made any vehicle reservations.</p>
+
+                <a href="{{ url_for('customer.vehicles') }}"
+                   class="btn btn-primary">
+                    Explore Vehicles
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}

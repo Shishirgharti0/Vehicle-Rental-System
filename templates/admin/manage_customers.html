@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Customers | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Customers</h1>
+            <p>View and manage customer accounts registered in the system.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('admin.manage_customers') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by customer name or email"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin.manage_customers') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if customers %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Driving Licence</th>
+                        <th>Registered On</th>
+                        <th>Account Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.customer_id }}</td>
+
+                        <td>
+                            {{ customer.user.full_name }}
+                        </td>
+
+                        <td>{{ customer.user.email }}</td>
+
+                        <td>
+                            {{ customer.user.phone or 'Not provided' }}
+                        </td>
+
+                        <td>
+                            {{ customer.driving_license }}
+                        </td>
+
+                        <td>
+                            {{ customer.user.created_at.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ customer.user.account_status }}">
+                                {{ customer.user.account_status|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('admin.update_user_status', user_id=customer.user.user_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to change this customer account status?');">
+
+                                {% if customer.user.account_status == 'active' %}
+                                <input type="hidden"
+                                       name="account_status"
+                                       value="inactive">
+
+                                <button type="submit"
+                                        class="btn btn-small btn-danger">
+                                    Deactivate
+                                </button>
+
+                                {% else %}
+                                <input type="hidden"
+                                       name="account_status"
+                                       value="active">
+
+                                <button type="submit"
+                                        class="btn btn-small btn-primary">
+                                    Activate
+                                </button>
+                                {% endif %}
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Customers Found</h3>
+            <p>No customer records match your search.</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,199 @@
+
+{% extends "base.html" %}
+
+{% block title %}Vehicle Details | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <div class="breadcrumb">
+        <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+        <span>/</span>
+        <a href="{{ url_for('customer.vehicles') }}">Vehicles</a>
+        <span>/</span>
+        <span>Vehicle Details</span>
+    </div>
+
+    <div class="vehicle-details-container">
+
+        <!-- Vehicle Image -->
+        <div class="vehicle-details-image">
+
+            {% set model_name = (vehicle.brand ~ ' ' ~ vehicle.model)|lower %}
+
+            {% if 'swift' in model_name %}
+
+                <img
+                    src="{{ url_for('static', filename='images/swift.jpg') }}"
+                    alt="Maruti Suzuki Swift"
+                >
+
+            {% elif 'city' in model_name %}
+
+                <img
+                    src="{{ url_for('static', filename='images/honda_city.jpeg') }}"
+                    alt="Honda City"
+                >
+
+            {% elif 'creta' in model_name %}
+
+                <img
+                    src="{{ url_for('static', filename='images/creta.jpg') }}"
+                    alt="Hyundai Creta"
+                >
+
+            {% elif 'innova' in model_name %}
+
+                <img
+                    src="{{ url_for('static', filename='images/innova.jpg') }}"
+                    alt="Toyota Innova Crysta"
+                >
+
+            {% elif 'scorpio' in model_name %}
+
+                <img
+                    src="{{ url_for('static', filename='images/Scorpio.jpg') }}"
+                    alt="Mahindra Scorpio"
+                >
+
+            {% else %}
+
+                <img
+                    src="{{ url_for('static', filename='images/creta.jpg') }}"
+                    alt="Rental Vehicle"
+                >
+
+            {% endif %}
+
+        </div>
+
+        <!-- Vehicle Information -->
+        <div class="vehicle-details-content">
+
+            <div class="vehicle-title-row">
+
+                <div>
+                    <span class="vehicle-category">
+                        {{ vehicle.vehicle_type or 'General Vehicle' }}
+                    </span>
+
+                    <h1>
+                        {{ vehicle.brand }}
+                        {{ vehicle.model }}
+                    </h1>
+
+                    <p>
+                        Registration Number:
+                        {{ vehicle.registration_number }}
+                    </p>
+                </div>
+
+                <span class="status-badge {{ vehicle.availability_status }}">
+                    {{ vehicle.availability_status|capitalize }}
+                </span>
+
+            </div>
+
+            <!-- Rental Price -->
+            <!-- Rental Price -->
+<div class="vehicle-price-details">
+
+    <span>Daily Rental Price</span>
+
+    <h2>
+        ${{ "%.2f"|format(vehicle.daily_rate|float) }}
+        <small>/ day</small>
+    </h2>
+
+</div>
+
+            <!-- Vehicle Specifications -->
+            <div class="details-section">
+
+                <h3>Vehicle Specifications</h3>
+
+                <div class="details-grid">
+
+                    <div class="detail-item">
+                        <span>Manufacturing Year</span>
+                        <strong>{{ vehicle.year or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Colour</span>
+                        <strong>{{ vehicle.colour or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Fuel Type</span>
+                        <strong>{{ vehicle.fuel_type or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Transmission</span>
+                        <strong>{{ vehicle.transmission or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Seating Capacity</span>
+                        <strong>{{ vehicle.seating_capacity }} Seats</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Vehicle Type</span>
+                        <strong>{{ vehicle.vehicle_type or 'N/A' }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Vehicle Description -->
+            <div class="details-section">
+
+                <h3>Vehicle Description</h3>
+
+                <p>
+                    {{ vehicle.description or 'No additional vehicle description is available.' }}
+                </p>
+
+            </div>
+
+            <!-- Booking Actions -->
+            <div class="vehicle-booking-actions">
+
+                {% if vehicle.availability_status|lower == 'available' %}
+
+                    <a href="{{ url_for('booking.create_booking', vehicle_id=vehicle.vehicle_id) }}"
+                       class="btn btn-primary">
+                        Book This Vehicle
+                    </a>
+
+                {% else %}
+
+                    <button class="btn btn-secondary" disabled>
+                        Vehicle Unavailable
+                    </button>
+
+                {% endif %}
+
+                <a href="{{ url_for('customer.vehicles') }}"
+                   class="btn btn-secondary">
+                    Back to Vehicles
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

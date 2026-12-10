@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Rentals | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Rentals</h1>
+            <p>Monitor vehicle rentals, collections and returns.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('rental.manage_rentals') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by rental ID, customer or vehicle"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <select name="status">
+                <option value="">All Rental Statuses</option>
+
+                {% for status in ['not_started', 'active', 'returned', 'overdue'] %}
+                <option value="{{ status }}"
+                    {% if request.args.get('status') == status %}selected{% endif %}>
+                    {{ status|replace('_', ' ')|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('rental.manage_rentals') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if rentals %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rental ID</th>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Pickup Date</th>
+                        <th>Expected Return</th>
+                        <th>Rental Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for rental in rentals %}
+                    <tr>
+                        <td>#{{ rental.rental_id }}</td>
+
+                        <td>#{{ rental.booking.booking_id }}</td>
+
+                        <td>
+                            {{ rental.booking.customer.user.full_name }}
+                        </td>
+
+                        <td>
+                            {{ rental.booking.vehicle.brand }}
+                            {{ rental.booking.vehicle.model }}
+                        </td>
+
+                        <td>
+                            {% if rental.actual_pickup_date %}
+                                {{ rental.actual_pickup_date.strftime('%d %b %Y') }}
+                            {% else %}
+                                Not started
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ rental.booking.return_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ rental.rental_status }}">
+                                {{ rental.rental_status|replace('_', ' ')|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+
+                                <a href="{{ url_for('rental.rental_details', rental_id=rental.rental_id) }}"
+                                   class="btn btn-small btn-secondary">
+                                    Details
+                                </a>
+
+                                {% if rental.rental_status == 'active' %}
+                                <a href="{{ url_for('rental.return_vehicle', rental_id=rental.rental_id) }}"
+                                   class="btn btn-small btn-primary">
+                                    Return Vehicle
+                                </a>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Rental Records Found</h3>
+            <p>No rental records match your search.</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

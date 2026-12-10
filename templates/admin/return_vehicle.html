@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Return Vehicle | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Return Vehicle</h1>
+            <p>Record the vehicle condition and details when the customer returns it.</p>
+        </div>
+
+        <a href="{{ url_for('rental.manage_rentals') }}"
+           class="btn btn-secondary">
+            Back to Rentals
+        </a>
+    </div>
+
+    <div class="form-container admin-form-container">
+
+        <div class="form-section">
+            <h2>Rental Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Rental ID</span>
+                    <strong>#{{ rental.rental_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Booking ID</span>
+                    <strong>#{{ rental.booking.booking_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer</span>
+                    <strong>{{ rental.booking.customer.user.full_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ rental.booking.vehicle.brand }}
+                        {{ rental.booking.vehicle.model }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Registration Number</span>
+                    <strong>{{ rental.booking.vehicle.registration_number }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Starting Mileage</span>
+                    <strong>{{ rental.starting_mileage }} km</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Expected Return Date</span>
+                    <strong>{{ rental.booking.return_date.strftime('%d %b %Y') }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Vehicle Return Details</h2>
+
+            <form method="POST"
+                  action="{{ url_for('rental.return_vehicle', rental_id=rental.rental_id) }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="ending_mileage">
+                            Ending Vehicle Mileage (km)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="ending_mileage"
+                            name="ending_mileage"
+                            min="{{ rental.starting_mileage }}"
+                            step="1"
+                            placeholder="Enter ending mileage"
+                            value="{{ request.form.get('ending_mileage', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="additional_charges">
+                            Additional Charges (£)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="additional_charges"
+                            name="additional_charges"
+                            min="0"
+                            step="0.01"
+                            value="{{ request.form.get('additional_charges', '0.00') }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="return_notes">
+                        Vehicle Return Notes
+                    </label>
+
+                    <textarea
+                        id="return_notes"
+                        name="return_notes"
+                        rows="4"
+                        placeholder="Enter any damage, missing items or other return observations"
+                    >{{ request.form.get('return_notes', '') }}</textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            onclick="return confirm('Are you sure you want to complete this vehicle return?');">
+                        Confirm Vehicle Return
+                    </button>
+
+                    <a href="{{ url_for('rental.manage_rentals') }}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

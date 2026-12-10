@@ -1,0 +1,309 @@
+
+/* =====================================
+   TABLET RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1024px) {
+
+    .container,
+    .page-container,
+    .dashboard-container {
+        width: 94%;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vehicle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vehicle-detail-container {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 27px;
+    }
+}
+
+/* =====================================
+   SMALL TABLETS
+===================================== */
+
+@media (max-width: 768px) {
+
+    .navbar-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .navbar-links {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .navbar-links li {
+        margin: 0;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .register-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form input,
+    .search-form select {
+        width: 100%;
+    }
+
+    .vehicle-detail-image {
+        max-height: 350px;
+    }
+
+    .hero-image {
+        height: 300px;
+    }
+}
+
+/* =====================================
+   MOBILE PHONES
+===================================== */
+
+@media (max-width: 600px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .container,
+    .page-container,
+    .dashboard-container {
+        width: 94%;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    /* Navigation */
+
+    .navbar {
+        padding: 12px 0;
+    }
+
+    .navbar-brand {
+        font-size: 20px;
+    }
+
+    .navbar-links {
+        gap: 9px;
+    }
+
+    .navbar-links a {
+        font-size: 12px;
+    }
+
+    /* Headings */
+
+    .dashboard-header h1 {
+        font-size: 23px;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
+    /* Dashboard cards */
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
+
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    /* Vehicle cards */
+
+    .vehicle-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .vehicle-image {
+        height: 210px;
+    }
+
+    .hero-image {
+        height: 220px;
+        border-radius: 8px;
+    }
+
+    .vehicle-detail-image {
+        max-height: 240px;
+    }
+
+    /* Forms */
+
+    .form-container,
+    .admin-form-container {
+        padding: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    .header-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .header-actions .btn {
+        width: 100%;
+    }
+
+    /* Detail information */
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .details-card {
+        padding: 18px;
+    }
+
+    /* Tables */
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .data-table {
+        min-width: 700px;
+    }
+
+    /* Buttons */
+
+    .btn {
+        padding: 10px 14px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Authentication */
+
+    .auth-container {
+        padding: 22px 18px;
+    }
+
+    .auth-header h1 {
+        font-size: 22px;
+    }
+
+    /* Error pages */
+
+    .error-container {
+        margin: 35px auto;
+        padding: 30px 18px;
+    }
+
+    .error-code {
+        font-size: 60px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+
+    .error-actions .btn {
+        width: 100%;
+    }
+
+    /* Footer */
+
+    .footer {
+        padding: 20px 12px;
+    }
+}
+
+/* =====================================
+   VERY SMALL SCREENS
+===================================== */
+
+@media (max-width: 380px) {
+
+    .navbar-links {
+        gap: 7px;
+    }
+
+    .navbar-links a {
+        font-size: 11px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 21px;
+    }
+
+    .stat-card h2 {
+        font-size: 21px;
+    }
+
+    .vehicle-card-content {
+        padding: 15px;
+    }
+
+    .auth-container {
+        padding: 18px 14px;
+    }
+}

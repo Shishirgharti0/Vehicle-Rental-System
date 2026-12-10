@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Access Forbidden | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="error-container">
+
+        <div class="error-code">403</div>
+
+        <h1>Access Forbidden</h1>
+
+        <p>
+            You do not have permission to access this page.
+            Please contact the system administrator if you believe
+            this is an error.
+        </p>
+
+        <div class="error-actions">
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}"
+                       class="btn btn-primary">
+                        Return to Dashboard
+                    </a>
+
+                {% elif current_user.role == 'staff' %}
+                    <a href="{{ url_for('rental.manage_rentals') }}"
+                       class="btn btn-primary">
+                        Return to Rentals
+                    </a>
+
+                {% else %}
+                    <a href="{{ url_for('customer.dashboard') }}"
+                       class="btn btn-primary">
+                        Return to Dashboard
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-primary">
+                    Go to Login
+                </a>
+            {% endif %}
+
+            <a href="{{ url_for('index') }}"
+               class="btn btn-secondary">
+                Go to Home Page
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

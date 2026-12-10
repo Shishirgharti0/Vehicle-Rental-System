@@ -1,0 +1,516 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .register-page {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: #f7f7f5;
+    }
+
+    .register-wrapper {
+        width: 100%;
+        max-width: 1100px;
+        display: grid;
+        grid-template-columns: 0.85fr 1.15fr;
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 45px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Left Image Section */
+
+    .register-image {
+        position: relative;
+        min-height: 750px;
+        background-image:
+            linear-gradient(
+                rgba(20, 25, 25, 0.48),
+                rgba(20, 25, 25, 0.65)
+            ),
+            url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1400&auto=format&fit=crop");
+
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: flex-end;
+        padding: 40px;
+    }
+
+    .register-image-content {
+        color: #ffffff;
+        max-width: 400px;
+    }
+
+    .register-image-tag {
+        display: inline-block;
+        background: #f2a65a;
+        color: #ffffff;
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        letter-spacing: 0.5px;
+    }
+
+    .register-image-content h2 {
+        font-size: 33px;
+        line-height: 1.3;
+        color: #ffffff;
+        margin-bottom: 15px;
+    }
+
+    .register-image-content p {
+        color: #eeeeee;
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    /* Registration Form */
+
+    .register-form-section {
+        display: flex;
+        justify-content: center;
+        padding: 40px 45px;
+    }
+
+    .register-form-content {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .register-logo {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff0df;
+        color: #b76a2c;
+        border-radius: 12px;
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .register-heading h1 {
+        color: #292929;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .register-heading p {
+        color: #858585;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    /* Form Grid */
+
+    .register-form {
+        width: 100%;
+    }
+
+    .register-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .register-form .form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        margin-bottom: 16px;
+    }
+
+    .register-form .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .register-form label {
+        color: #333333;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .register-form input,
+    .register-form textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #dedede;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #333333;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .register-form input {
+        height: 45px;
+    }
+
+    .register-form textarea {
+        min-height: 75px;
+        resize: vertical;
+    }
+
+    .register-form input::placeholder,
+    .register-form textarea::placeholder {
+        color: #aaaaaa;
+    }
+
+    .register-form input:focus,
+    .register-form textarea:focus {
+        border-color: #e9a05a;
+        box-shadow: 0 0 0 3px rgba(233, 160, 90, 0.12);
+    }
+
+    .register-form small {
+        color: #888888;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    /* Submit Button */
+
+    .register-submit {
+        width: 100%;
+        height: 48px;
+        border: none;
+        border-radius: 8px;
+        background: #28844b;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .register-submit:hover {
+        background: #206c3d;
+        transform: translateY(-2px);
+    }
+
+    /* Footer */
+
+    .register-footer {
+        text-align: center;
+        margin-top: 23px;
+    }
+
+    .register-footer p {
+        color: #777777;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .register-footer a {
+        color: #bd702f;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .register-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .register-divider {
+        height: 1px;
+        width: 100%;
+        background: #eeeeee;
+        margin: 18px 0;
+    }
+
+    .register-back-home {
+        display: inline-block;
+        color: #666666 !important;
+        font-size: 12px;
+        font-weight: 500 !important;
+    }
+
+    /* Responsive Design */
+
+    @media (max-width: 850px) {
+
+        .register-wrapper {
+            grid-template-columns: 1fr;
+            max-width: 550px;
+        }
+
+        .register-image {
+            min-height: 240px;
+            padding: 25px;
+        }
+
+        .register-image-content h2 {
+            font-size: 26px;
+        }
+
+        .register-form-section {
+            padding: 35px 30px;
+        }
+    }
+
+    @media (max-width: 500px) {
+
+        .register-page {
+            padding: 20px 12px;
+        }
+
+        .register-image {
+            min-height: 190px;
+        }
+
+        .register-form-section {
+            padding: 28px 20px;
+        }
+
+        .register-form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .register-form .full-width {
+            grid-column: auto;
+        }
+
+        .register-heading h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="register-page">
+
+    <div class="register-wrapper">
+
+        <!-- Vehicle Image Section -->
+        <div class="register-image">
+
+            <div class="register-image-content">
+
+                <span class="register-image-tag">
+                    VEHICLE RENTAL MANAGEMENT
+                </span>
+
+                <h2>Start Your Journey With Us</h2>
+
+                <p>
+                    Create your account to explore our rental vehicles,
+                    manage your reservations and enjoy a convenient
+                    vehicle booking experience.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Registration Form Section -->
+        <div class="register-form-section">
+
+            <div class="register-form-content">
+
+                <div class="register-logo">
+                    VR
+                </div>
+
+                <div class="register-heading">
+
+                    <h1>Create Your Account</h1>
+
+                    <p>
+                        Enter your details below to register for our
+                        vehicle rental services.
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('auth.register') }}"
+                      class="register-form">
+
+                    <div class="register-form-grid">
+
+                        <!-- Full Name -->
+                        <div class="form-group full-width">
+
+                            <label for="full_name">Full Name</label>
+
+                            <input
+                                type="text"
+                                id="full_name"
+                                name="full_name"
+                                placeholder="Enter your full name"
+                                maxlength="100"
+                                required
+                                autocomplete="name"
+                            >
+
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group full-width">
+
+                            <label for="email">Email Address</label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                maxlength="120"
+                                required
+                                autocomplete="email"
+                            >
+
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group">
+
+                            <label for="phone">Phone Number</label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="Enter phone number"
+                                maxlength="20"
+                                autocomplete="tel"
+                            >
+
+                        </div>
+
+                        <!-- Driving Licence -->
+                        <div class="form-group">
+
+                            <label for="driving_license">
+                                Driving Licence Number
+                            </label>
+
+                            <input
+                                type="text"
+                                id="driving_license"
+                                name="driving_license"
+                                placeholder="Enter licence number"
+                                maxlength="50"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Address -->
+                        <div class="form-group full-width">
+
+                            <label for="address">
+                                Residential Address
+                            </label>
+
+                            <textarea
+                                id="address"
+                                name="address"
+                                rows="2"
+                                placeholder="Enter your residential address"
+                            ></textarea>
+
+                        </div>
+
+                        <!-- Password -->
+                        <div class="form-group">
+
+                            <label for="password">Password</label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                minlength="8"
+                                required
+                                autocomplete="new-password"
+                            >
+
+                            <small>
+                                Minimum 8 characters.
+                            </small>
+
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="form-group">
+
+                            <label for="confirm_password">
+                                Confirm Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Confirm password"
+                                minlength="8"
+                                required
+                                autocomplete="new-password"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="register-submit">
+                        Create Account
+                    </button>
+
+                </form>
+
+                <!-- Registration Footer -->
+                <div class="register-footer">
+
+                    <p>
+                        Already have an account?
+                        <a href="{{ url_for('auth.login') }}">
+                            Login here
+                        </a>
+                    </p>
+
+                    <div class="register-divider"></div>
+
+                    <a href="{{ url_for('index') }}"
+                       class="register-back-home">
+                        Back to Homepage
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
