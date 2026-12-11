@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Bookings | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>My Bookings</h1>
+            <p>View and manage your vehicle reservations.</p>
+        </div>
+
+        <a href="{{ url_for('customer.vehicles') }}"
+           class="btn btn-primary">
+            Book a Vehicle
+        </a>
+    </div>
+
+
+    {% if bookings %}
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Vehicle</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for booking in bookings %}
+
+                        <tr>
+
+                            <td>#{{ booking.booking_id }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ booking.vehicle.brand }}
+                                    {{ booking.vehicle.model }}
+                                </strong>
+                                <small class="table-subtext">
+                                    {{ booking.vehicle.registration_number }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ booking.pickup_date.strftime('%d %b %Y') }}
+                            </td>
+
+                            <td>
+                                {{ booking.return_date.strftime('%d %b %Y') }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f"|format(booking.total_amount|float) }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge {{ booking.booking_status }}">
+                                    {{ booking.booking_status|capitalize }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <a href="{{ url_for('booking.booking_details', booking_id=booking.booking_id) }}"
+                                       class="table-link">
+                                        Details
+                                    </a>
+
+                                    {% if booking.booking_status in ['pending', 'confirmed'] %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('booking.cancel_booking', booking_id=booking.booking_id) }}"
+                                            onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                                        >
+                                            <button type="submit"
+                                                    class="table-danger-button">
+                                                Cancel
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <h3>No Bookings Available</h3>
+
+            <p>
+                You have not made any vehicle reservations yet.
+            </p>
+
+            <a href="{{ url_for('customer.vehicles') }}"
+               class="btn btn-primary">
+                Browse Vehicles
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

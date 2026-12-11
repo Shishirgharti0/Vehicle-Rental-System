@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Record Payment | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Record Payment</h1>
+            <p>Enter the payment details for the selected booking.</p>
+        </div>
+
+        <a href="{{ url_for('payment.manage_payments') }}"
+           class="btn btn-secondary">
+            Back to Payments
+        </a>
+    </div>
+
+    <div class="form-container admin-form-container">
+
+        <div class="form-section">
+            <h2>Booking Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Booking ID</span>
+                    <strong>#{{ booking.booking_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer Name</span>
+                    <strong>{{ booking.customer.user.full_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer Email</span>
+                    <strong>{{ booking.customer.user.email }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ booking.vehicle.brand }}
+                        {{ booking.vehicle.model }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Rental Period</span>
+                    <strong>
+                        {{ booking.pickup_date.strftime('%d %b %Y') }}
+                        to
+                        {{ booking.return_date.strftime('%d %b %Y') }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Booking Amount</span>
+                    <strong>
+                        £{{ "%.2f"|format(booking.total_amount) }}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Payment Information</h2>
+
+            <form method="POST"
+                  action="{{ url_for('payment.record_payment', booking_id=booking.booking_id) }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="amount">Payment Amount (£)</label>
+
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            min="0.01"
+                            step="0.01"
+                            value="{{ request.form.get('amount', booking.total_amount) }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment_method">Payment Method</label>
+
+                        <select id="payment_method"
+                                name="payment_method"
+                                required>
+
+                            <option value="">Select payment method</option>
+
+                            <option value="cash"
+                                {% if request.form.get('payment_method') == 'cash' %}selected{% endif %}>
+                                Cash
+                            </option>
+
+                            <option value="card"
+                                {% if request.form.get('payment_method') == 'card' %}selected{% endif %}>
+                                Card
+                            </option>
+
+                            <option value="bank_transfer"
+                                {% if request.form.get('payment_method') == 'bank_transfer' %}selected{% endif %}>
+                                Bank Transfer
+                            </option>
+
+                            <option value="online"
+                                {% if request.form.get('payment_method') == 'online' %}selected{% endif %}>
+                                Online Payment
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_reference">
+                            Transaction Reference
+                        </label>
+
+                        <input
+                            type="text"
+                            id="transaction_reference"
+                            name="transaction_reference"
+                            placeholder="Enter transaction reference if available"
+                            value="{{ request.form.get('transaction_reference', '') }}"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        Record Payment
+                    </button>
+
+                    <a href="{{ url_for('payment.manage_payments') }}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

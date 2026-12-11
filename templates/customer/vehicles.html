@@ -1,0 +1,277 @@
+
+{% extends "base.html" %}
+
+{% block title %}Rental Vehicles{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Page Header -->
+    <div class="dashboard-header">
+        <div>
+            <h1>Rental Vehicles</h1>
+            <p>Browse our available vehicles and book your preferred vehicle.</p>
+        </div>
+
+        <span class="vehicle-count">
+            {{ vehicles|length }} Vehicles Found
+        </span>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="vehicle-filter-section">
+
+        <form method="GET"
+              action="{{ url_for('customer.vehicles') }}"
+              class="vehicle-filter-form">
+
+            <div class="filter-group">
+                <label for="search">Search Vehicle</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    placeholder="Search by brand or model"
+                    value="{{ search|default('') }}"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="vehicle_type">Vehicle Type</label>
+
+                <select id="vehicle_type" name="vehicle_type">
+                    <option value="">All Vehicle Types</option>
+
+                    <option value="Hatchback"
+                        {% if vehicle_type|default('') == 'Hatchback' %}selected{% endif %}>
+                        Hatchback
+                    </option>
+
+                    <option value="Sedan"
+                        {% if vehicle_type|default('') == 'Sedan' %}selected{% endif %}>
+                        Sedan
+                    </option>
+
+                    <option value="SUV"
+                        {% if vehicle_type|default('') == 'SUV' %}selected{% endif %}>
+                        SUV
+                    </option>
+
+                    <option value="MUV"
+                        {% if vehicle_type|default('') == 'MUV' %}selected{% endif %}>
+                        MUV
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-buttons">
+                <button type="submit" class="btn btn-primary">
+                    Search
+                </button>
+
+                <a href="{{ url_for('customer.vehicles') }}"
+                   class="btn btn-secondary">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Vehicle Cards -->
+    {% if vehicles %}
+
+    <div class="vehicle-grid">
+
+        {% for vehicle in vehicles %}
+
+        {% set model_name = (vehicle.brand ~ ' ' ~ vehicle.model)|lower %}
+
+        <div class="vehicle-card">
+
+            <!-- Local Vehicle Image -->
+            <div class="vehicle-image">
+
+                {% if 'swift' in model_name %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/swift.jpg') }}"
+                        alt="Maruti Suzuki Swift"
+                        loading="lazy"
+                    >
+
+                {% elif 'city' in model_name %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/honda_city.jpeg') }}"
+                        alt="Honda City"
+                        loading="lazy"
+                    >
+
+                {% elif 'creta' in model_name %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/creta.jpg') }}"
+                        alt="Hyundai Creta"
+                        loading="lazy"
+                    >
+
+                {% elif 'innova' in model_name %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/innova.jpg') }}"
+                        alt="Toyota Innova Crysta"
+                        loading="lazy"
+                    >
+
+                {% elif 'scorpio' in model_name %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/Scorpio.jpg') }}"
+                        alt="Mahindra Scorpio"
+                        loading="lazy"
+                    >
+
+                {% else %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/creta.jpg') }}"
+                        alt="Rental Vehicle"
+                        loading="lazy"
+                    >
+
+                {% endif %}
+
+            </div>
+
+            <!-- Vehicle Information -->
+            <div class="vehicle-card-content">
+
+                <!-- Vehicle Name and Availability -->
+                <div class="vehicle-title-row">
+
+                    <h3>
+                        {{ vehicle.brand }} {{ vehicle.model }}
+                    </h3>
+
+                    <span class="vehicle-status
+                        {% if vehicle.availability_status|lower == 'available' %}
+                            status-available
+                        {% else %}
+                            status-unavailable
+                        {% endif %}">
+
+                        {{ vehicle.availability_status|capitalize }}
+
+                    </span>
+
+                </div>
+
+                <!-- Vehicle Type -->
+                <p class="vehicle-type">
+                    {{ vehicle.vehicle_type }}
+                </p>
+
+                <!-- Vehicle Specifications -->
+                <div class="vehicle-info-grid">
+
+                    <div class="vehicle-info-item">
+                        <span>Year</span>
+                        <strong>{{ vehicle.year }}</strong>
+                    </div>
+
+                    <div class="vehicle-info-item">
+                        <span>Fuel</span>
+                        <strong>{{ vehicle.fuel_type }}</strong>
+                    </div>
+
+                    <div class="vehicle-info-item">
+                        <span>Transmission</span>
+                        <strong>{{ vehicle.transmission }}</strong>
+                    </div>
+
+                    <div class="vehicle-info-item">
+                        <span>Seats</span>
+                        <strong>{{ vehicle.seating_capacity }}</strong>
+                    </div>
+
+                </div>
+
+                <!-- Daily Rental Price -->
+                <div class="vehicle-price-section">
+
+                    <span>Daily Rental Price</span>
+
+               <div class="vehicle-price">
+    ${{ "%.2f"|format(vehicle.daily_rate|float) }}
+    <small>/ day</small>
+</div>
+
+                </div>
+
+                <!-- Vehicle Buttons -->
+                <div class="vehicle-card-actions">
+
+                    <a href="{{ url_for(
+                        'customer.vehicle_details',
+                        vehicle_id=vehicle.vehicle_id
+                    ) }}"
+                       class="btn btn-secondary">
+                        View Details
+                    </a>
+
+                    {% if vehicle.availability_status|lower == 'available' %}
+
+                        <a href="{{ url_for(
+                            'booking.create_booking',
+                            vehicle_id=vehicle.vehicle_id
+                        ) }}"
+                           class="btn btn-primary">
+                            Book Now
+                        </a>
+
+                    {% else %}
+
+                        <button type="button"
+                                class="btn btn-disabled"
+                                disabled>
+                            Not Available
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- No Vehicles Found -->
+    <div class="empty-vehicles">
+
+        <h3>No Vehicles Found</h3>
+
+        <p>
+            No vehicles are currently available for your search.
+            Try changing your search term or vehicle type.
+        </p>
+
+        <a href="{{ url_for('customer.vehicles') }}"
+           class="btn btn-primary">
+            View All Vehicles
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

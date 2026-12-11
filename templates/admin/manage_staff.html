@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Staff | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Staff</h1>
+            <p>View and manage employees registered in the rental system.</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('admin.add_staff') }}"
+               class="btn btn-primary">
+                Add New Staff
+            </a>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-secondary">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('admin.manage_staff') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by name, email or employee ID"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin.manage_staff') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if staff_members %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Employee ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Account Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for staff in staff_members %}
+                    <tr>
+                        <td>{{ staff.staff_id }}</td>
+
+                        <td>{{ staff.employee_id }}</td>
+
+                        <td>{{ staff.user.full_name }}</td>
+
+                        <td>{{ staff.user.email }}</td>
+
+                        <td>
+                            {{ staff.user.phone or 'Not provided' }}
+                        </td>
+
+                        <td>
+                            {{ staff.department or 'Not assigned' }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ staff.user.account_status }}">
+                                {{ staff.user.account_status|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('admin.update_user_status', user_id=staff.user.user_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to change this staff account status?');">
+
+                                {% if staff.user.account_status == 'active' %}
+                                <input type="hidden"
+                                       name="account_status"
+                                       value="inactive">
+
+                                <button type="submit"
+                                        class="btn btn-small btn-danger">
+                                    Deactivate
+                                </button>
+
+                                {% else %}
+                                <input type="hidden"
+                                       name="account_status"
+                                       value="active">
+
+                                <button type="submit"
+                                        class="btn btn-small btn-primary">
+                                    Activate
+                                </button>
+                                {% endif %}
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Staff Members Found</h3>
+            <p>No staff records match your search.</p>
+
+            <a href="{{ url_for('admin.add_staff') }}"
+               class="btn btn-primary">
+                Add First Staff Member
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

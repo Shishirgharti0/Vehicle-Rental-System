@@ -1,0 +1,175 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Vehicles | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Vehicles</h1>
+            <p>View and manage vehicles registered in the rental system.</p>
+        </div>
+
+        <a href="{{ url_for('vehicle.add_vehicle') }}" class="btn btn-primary">
+            Add New Vehicle
+        </a>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('vehicle.manage_vehicles') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by brand, model or registration number"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <select name="status">
+                <option value="">All Availability Statuses</option>
+                <option value="available"
+                    {% if request.args.get('status') == 'available' %}selected{% endif %}>
+                    Available
+                </option>
+                <option value="booked"
+                    {% if request.args.get('status') == 'booked' %}selected{% endif %}>
+                    Booked
+                </option>
+                <option value="rented"
+                    {% if request.args.get('status') == 'rented' %}selected{% endif %}>
+                    Rented
+                </option>
+                <option value="maintenance"
+                    {% if request.args.get('status') == 'maintenance' %}selected{% endif %}>
+                    Maintenance
+                </option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('vehicle.manage_vehicles') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if vehicles %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Registration</th>
+                        <th>Vehicle</th>
+                        <th>Type</th>
+                        <th>Year</th>
+                        <th>Daily Rate</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for vehicle in vehicles %}
+                    <tr>
+                        <td>{{ vehicle.vehicle_id }}</td>
+
+                        <td>{{ vehicle.registration_number }}</td>
+
+                        <td>
+                            <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong>
+                        </td>
+
+                        <td>{{ vehicle.vehicle_type|capitalize }}</td>
+
+                        <td>{{ vehicle.year }}</td>
+
+                        <td>
+                            £{{ "%.2f"|format(vehicle.daily_rate) }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ vehicle.availability_status }}">
+                                {{ vehicle.availability_status|replace('_', ' ')|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+
+                                <a href="{{ url_for('vehicle.edit_vehicle', vehicle_id=vehicle.vehicle_id) }}"
+                                   class="btn btn-small btn-secondary">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('vehicle.update_vehicle_status', vehicle_id=vehicle.vehicle_id) }}">
+
+                                    <select name="availability_status"
+                                            aria-label="Vehicle availability status">
+                                        <option value="available"
+                                            {% if vehicle.availability_status == 'available' %}selected{% endif %}>
+                                            Available
+                                        </option>
+                                        <option value="booked"
+                                            {% if vehicle.availability_status == 'booked' %}selected{% endif %}>
+                                            Booked
+                                        </option>
+                                        <option value="rented"
+                                            {% if vehicle.availability_status == 'rented' %}selected{% endif %}>
+                                            Rented
+                                        </option>
+                                        <option value="maintenance"
+                                            {% if vehicle.availability_status == 'maintenance' %}selected{% endif %}>
+                                            Maintenance
+                                        </option>
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-small btn-primary">
+                                        Update
+                                    </button>
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('vehicle.delete_vehicle', vehicle_id=vehicle.vehicle_id) }}"
+                                      onsubmit="return confirm('Are you sure you want to delete this vehicle?');">
+
+                                    <button type="submit"
+                                            class="btn btn-small btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Vehicles Found</h3>
+            <p>There are no vehicles matching your search.</p>
+            <a href="{{ url_for('vehicle.add_vehicle') }}"
+               class="btn btn-primary">
+                Add First Vehicle
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

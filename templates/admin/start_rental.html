@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}Start Rental | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Start Vehicle Rental</h1>
+            <p>Record the vehicle collection details before starting the rental.</p>
+        </div>
+
+        <a href="{{ url_for('rental.manage_rentals') }}"
+           class="btn btn-secondary">
+            Back to Rentals
+        </a>
+    </div>
+
+    <div class="form-container admin-form-container">
+
+        <div class="form-section">
+            <h2>Booking Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Booking ID</span>
+                    <strong>#{{ booking.booking_id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer Name</span>
+                    <strong>{{ booking.customer.user.full_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer Email</span>
+                    <strong>{{ booking.customer.user.email }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ booking.vehicle.brand }}
+                        {{ booking.vehicle.model }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Registration Number</span>
+                    <strong>{{ booking.vehicle.registration_number }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Pickup Date</span>
+                    <strong>{{ booking.pickup_date.strftime('%d %b %Y') }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Expected Return Date</span>
+                    <strong>{{ booking.return_date.strftime('%d %b %Y') }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Booking Status</span>
+                    <strong>{{ booking.booking_status|capitalize }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Rental Collection Details</h2>
+
+            <form method="POST"
+                  action="{{ url_for('rental.start_rental', booking_id=booking.booking_id) }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="actual_pickup_date">
+                            Actual Pickup Date and Time
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            id="actual_pickup_date"
+                            name="actual_pickup_date"
+                            value="{{ request.form.get('actual_pickup_date', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="starting_mileage">
+                            Starting Vehicle Mileage (km)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="starting_mileage"
+                            name="starting_mileage"
+                            min="0"
+                            step="1"
+                            placeholder="Enter current vehicle mileage"
+                            value="{{ request.form.get('starting_mileage', '') }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="collection_notes">
+                        Collection Notes
+                    </label>
+
+                    <textarea
+                        id="collection_notes"
+                        name="collection_notes"
+                        rows="4"
+                        placeholder="Enter any notes about vehicle collection"
+                    >{{ request.form.get('collection_notes', '') }}</textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        Confirm Rental Start
+                    </button>
+
+                    <a href="{{ url_for('rental.manage_rentals') }}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

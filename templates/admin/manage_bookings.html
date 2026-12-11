@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Bookings | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Manage Bookings</h1>
+            <p>View and manage vehicle rental bookings.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="admin-section">
+
+        <form method="GET"
+              action="{{ url_for('booking.manage_bookings') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by booking ID, customer or vehicle"
+                value="{{ request.args.get('search', '') }}"
+            >
+
+            <select name="status">
+                <option value="">All Booking Statuses</option>
+
+                {% for status in ['pending', 'confirmed', 'cancelled', 'completed'] %}
+                <option value="{{ status }}"
+                    {% if request.args.get('status') == status %}selected{% endif %}>
+                    {{ status|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('booking.manage_bookings') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </form>
+
+        {% if bookings %}
+        <div class="table-responsive">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Total Amount</th>
+                        <th>Booking Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.booking_id }}</td>
+
+                        <td>
+                            {{ booking.customer.user.full_name }}
+                            <br>
+                            <small>{{ booking.customer.user.email }}</small>
+                        </td>
+
+                        <td>
+                            {{ booking.vehicle.brand }}
+                            {{ booking.vehicle.model }}
+                            <br>
+                            <small>{{ booking.vehicle.registration_number }}</small>
+                        </td>
+
+                        <td>
+                            {{ booking.pickup_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            {{ booking.return_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            £{{ "%.2f"|format(booking.total_amount) }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ booking.booking_status }}">
+                                {{ booking.booking_status|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('booking.update_booking_status', booking_id=booking.booking_id) }}">
+
+                                <select name="booking_status"
+                                        aria-label="Booking status">
+                                    {% for status in ['pending', 'confirmed', 'cancelled', 'completed'] %}
+                                    <option value="{{ status }}"
+                                        {% if booking.booking_status == status %}selected{% endif %}>
+                                        {{ status|capitalize }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-small btn-primary">
+                                    Update
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <h3>No Bookings Found</h3>
+            <p>There are no bookings matching your search.</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

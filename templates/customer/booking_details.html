@@ -1,0 +1,394 @@
+
+{% extends "base.html" %}
+
+{% block title %}Booking Details | Vehicle Rental Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>Booking Details</h1>
+            <p>Review your vehicle reservation information.</p>
+        </div>
+
+        <a href="{{ url_for('customer.my_bookings') }}"
+           class="btn btn-secondary">
+            Back to My Bookings
+        </a>
+    </div>
+
+
+    <div class="booking-details-card">
+
+        <!-- Booking Overview -->
+
+        <div class="booking-details-header">
+
+            <div>
+                <span class="detail-label">Booking Reference</span>
+                <h2>#{{ booking.booking_id }}</h2>
+            </div>
+
+            <span class="status-badge {{ booking.booking_status }}">
+                {{ booking.booking_status|capitalize }}
+            </span>
+
+        </div>
+
+
+        <!-- Vehicle Information -->
+
+        <div class="booking-detail-section">
+
+            <h3>Vehicle Information</h3>
+
+            <div class="booking-detail-grid">
+
+                <div class="detail-item">
+                    <span>Vehicle</span>
+                    <strong>
+                        {{ booking.vehicle.brand }}
+                        {{ booking.vehicle.model }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Registration Number</span>
+                    <strong>
+                        {{ booking.vehicle.registration_number }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Vehicle Type</span>
+                    <strong>
+                        {{ booking.vehicle.vehicle_type or 'N/A' }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Daily Rental Rate</span>
+                    <strong>
+                        ${{ "%.2f"|format(booking.vehicle.daily_rate|float) }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Rental Information -->
+
+        <div class="booking-detail-section">
+
+            <h3>Rental Information</h3>
+
+            <div class="booking-detail-grid">
+
+                <div class="detail-item">
+                    <span>Pickup Date</span>
+                    <strong>
+                        {{ booking.pickup_date.strftime('%d %b %Y') }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Return Date</span>
+                    <strong>
+                        {{ booking.return_date.strftime('%d %b %Y') }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Rental Duration</span>
+                    <strong>{{ booking.rental_days }} Days</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Pickup Location</span>
+                    <strong>
+                        {{ booking.pickup_location or 'Not specified' }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Payment Information -->
+
+        <div class="booking-detail-section">
+
+            <h3>Payment Information</h3>
+
+            <div class="booking-detail-grid">
+
+                <div class="detail-item">
+                    <span>Total Booking Amount</span>
+                    <strong>
+                        ${{ "%.2f"|format(booking.total_amount|float) }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Recorded Payments</span>
+                    <strong>{{ booking.payments|length }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Completed Payments</span>
+                    <strong>
+                        {% set completed_count = booking.payments
+                            |selectattr('payment_status', 'equalto', 'completed')
+                            |list
+                            |length %}
+                        {{ completed_count }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Payment Status</span>
+                    <strong>
+                        {% if not booking.payments %}
+                            No payment recorded
+                        {% elif booking.payments
+                            |selectattr('payment_status', 'equalto', 'pending')
+                            |list %}
+                            Payment pending verification
+                        {% elif completed_count > 0 %}
+                            Payment recorded
+                        {% else %}
+                            Payment requires attention
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Booking Information -->
+
+        <div class="booking-detail-section">
+
+            <h3>Booking Information</h3>
+
+            <div class="detail-item">
+                <span>Booking Created</span>
+                <strong>
+                    {{ booking.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                </strong>
+            </div>
+
+        </div>
+
+
+        <!-- Customer Payment Request -->
+
+        {% if current_user.role == 'customer'
+              and booking.booking_status in ['confirmed', 'completed'] %}
+
+            {% set pending_payments = booking.payments
+                |selectattr('payment_status', 'equalto', 'pending')
+                |list %}
+
+            <div class="booking-detail-section payment-request-section">
+
+                <h3>Make a Payment</h3>
+
+                <p class="payment-description">
+                    Submit your payment request using your preferred payment method.
+                </p>
+
+                {% if pending_payments %}
+
+                    <div class="payment-notice pending-notice">
+
+                        <strong>Payment Request Pending</strong>
+
+                        <p>
+                            You already have a payment request awaiting
+                            verification by the administrator.
+                        </p>
+
+                    </div>
+
+                {% elif booking.booking_status in ['confirmed', 'completed'] %}
+
+                    <div class="payment-request-card">
+
+                        <div class="payment-request-info">
+
+                            <span>Booking Reference</span>
+                            <strong>#{{ booking.booking_id }}</strong>
+
+                        </div>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('payment.initiate_payment', booking_id=booking.booking_id) }}"
+                            class="payment-request-form"
+                        >
+
+                            <div class="form-group">
+
+                                <label for="payment_method">
+                                    Select Payment Method
+                                </label>
+
+                                <select
+                                    name="payment_method"
+                                    id="payment_method"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Choose Payment Method
+                                    </option>
+
+                                    <option value="card">
+                                        Debit / Credit Card
+                                    </option>
+
+                                    <option value="bank_transfer">
+                                        Bank Transfer
+                                    </option>
+
+                                    <option value="online">
+                                        Online Payment
+                                    </option>
+
+                                    <option value="cash">
+                                        Cash
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary payment-submit"
+                            >
+                                Submit Payment Request
+                            </button>
+
+                        </form>
+
+                        <p class="payment-note">
+                            Your payment request will be saved as pending
+                            until verified by the administrator.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Payment Records -->
+
+        {% if booking.payments %}
+
+            <div class="booking-detail-section">
+
+                <h3>Payment Records</h3>
+
+                <div class="table-responsive">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for payment in booking.payments %}
+
+                                <tr>
+
+                                    <td>#{{ payment.payment_id }}</td>
+
+                                    <td>
+                                        ${{ "%.2f"|format(payment.amount|float) }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.payment_method
+                                            |replace('_', ' ')
+                                            |title }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge {{ payment.payment_status }}">
+                                            {{ payment.payment_status|capitalize }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ payment.payment_date.strftime('%d %b %Y') }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Booking Actions -->
+
+        {% if current_user.role == 'customer'
+              and booking.booking_status in ['pending', 'confirmed'] %}
+
+            <div class="booking-actions">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('booking.cancel_booking', booking_id=booking.booking_id) }}"
+                    onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                >
+
+                    <button type="submit" class="btn btn-danger">
+                        Cancel Booking
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

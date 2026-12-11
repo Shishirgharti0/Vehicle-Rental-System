@@ -1,0 +1,335 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+
+    <div class="hero-content">
+
+        <span class="hero-label">VEHICLE RENTAL MANAGEMENT SYSTEM</span>
+
+        <h1>Find the Right Vehicle for Your Journey</h1>
+
+        <p>
+            Browse available vehicles, compare rental prices and manage
+            your bookings through our vehicle rental platform.
+        </p>
+
+        <div class="hero-buttons">
+
+            {% if current_user.is_authenticated and current_user.role == 'customer' %}
+
+                <a href="{{ url_for('customer.vehicles') }}"
+                   class="btn btn-primary">
+                    Browse Vehicles
+                </a>
+
+                <a href="{{ url_for('customer.dashboard') }}"
+                   class="btn btn-secondary">
+                    My Dashboard
+                </a>
+
+            {% elif current_user.is_authenticated %}
+
+                <a href="{{ url_for('admin.dashboard') }}"
+                   class="btn btn-primary">
+                    Open Dashboard
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.register') }}"
+                   class="btn btn-primary">
+                    Get Started
+                </a>
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-secondary">
+                    Login
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="hero-image">
+        <img
+            src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1400"
+            alt="Modern vehicle available for rental">
+    </div>
+
+</section>
+
+
+<!-- Vehicle Showcase -->
+<section class="vehicle-showcase">
+
+    <div class="section-heading">
+
+        <span class="hero-label">OUR VEHICLE COLLECTION</span>
+
+        <h2>Explore Our Popular Vehicles</h2>
+
+        <p>
+            Choose from a range of comfortable and reliable vehicles
+            for your next journey.
+        </p>
+
+    </div>
+
+    <div class="vehicle-showcase-grid">
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=900"
+                alt="Modern family car">
+
+            <div class="showcase-content">
+                <h3>Family Cars</h3>
+                <p>Comfortable vehicles for family journeys and everyday travel.</p>
+            </div>
+
+        </div>
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900"
+                alt="Modern SUV">
+
+            <div class="showcase-content">
+                <h3>SUV Vehicles</h3>
+                <p>Spacious vehicles suitable for long journeys and group travel.</p>
+            </div>
+
+        </div>
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900"
+                alt="Premium sports car">
+
+            <div class="showcase-content">
+                <h3>Premium Cars</h3>
+                <p>Enjoy a comfortable driving experience with premium vehicles.</p>
+            </div>
+
+        </div>
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900"
+                alt="Modern sedan">
+
+            <div class="showcase-content">
+                <h3>Sedans</h3>
+                <p>Practical and stylish vehicles for business and personal trips.</p>
+            </div>
+
+        </div>
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=900"
+                alt="Modern off-road vehicle">
+
+            <div class="showcase-content">
+                <h3>Adventure Vehicles</h3>
+                <p>Explore different destinations with versatile vehicles.</p>
+            </div>
+
+        </div>
+
+        <div class="showcase-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"
+                alt="Modern rental car">
+
+            <div class="showcase-content">
+                <h3>Daily Rentals</h3>
+                <p>Find convenient transport for your everyday requirements.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="showcase-button">
+
+        <a href="{{ url_for('customer.vehicles') if current_user.is_authenticated and current_user.role == 'customer' else url_for('auth.login') }}"
+           class="btn btn-primary">
+            Explore Available Vehicles
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Features Section -->
+<section class="features-section">
+
+    <div class="section-heading">
+
+        <span class="hero-label">WHAT WE PROVIDE</span>
+
+        <h2>Our Main Services</h2>
+
+        <p>
+            Manage your vehicle rental activities through one platform.
+        </p>
+
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">01</div>
+
+            <h3>Vehicle Selection</h3>
+
+            <p>
+                Browse different vehicles and check their specifications,
+                rental prices and availability.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">02</div>
+
+            <h3>Online Booking</h3>
+
+            <p>
+                Select pickup and return dates and submit a vehicle
+                reservation request.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">03</div>
+
+            <h3>Rental Management</h3>
+
+            <p>
+                Manage vehicle collection, returns, mileage and
+                additional rental charges.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">04</div>
+
+            <h3>Payment Records</h3>
+
+            <p>
+                Maintain payment records and monitor payment
+                statuses associated with bookings.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+
+    <div class="section-heading">
+
+        <span class="hero-label">SIMPLE BOOKING PROCESS</span>
+
+        <h2>How It Works</h2>
+
+        <p>
+            Follow a simple process to reserve a vehicle.
+        </p>
+
+    </div>
+
+    <div class="steps-grid">
+
+        <div class="step-card">
+            <span class="step-number">1</span>
+            <h3>Create an Account</h3>
+            <p>Register as a customer and provide your required details.</p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">2</span>
+            <h3>Select a Vehicle</h3>
+            <p>Browse available vehicles and review their rental prices.</p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">3</span>
+            <h3>Submit a Booking</h3>
+            <p>Choose your pickup and return dates and submit your request.</p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">4</span>
+            <h3>Manage Your Rental</h3>
+            <p>Track your booking and rental information through your account.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Call to Action -->
+<section class="cta-section">
+
+    <h2>Ready to Book Your Vehicle?</h2>
+
+    <p>
+        Create your account to explore available vehicles and manage
+        your reservations.
+    </p>
+
+    {% if not current_user.is_authenticated %}
+
+        <a href="{{ url_for('auth.register') }}"
+           class="btn btn-primary">
+            Register Now
+        </a>
+
+    {% elif current_user.role == 'customer' %}
+
+        <a href="{{ url_for('customer.vehicles') }}"
+           class="btn btn-primary">
+            Explore Vehicles
+        </a>
+
+    {% else %}
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-primary">
+            Go to Dashboard
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Vehicle | Vehicle Rental Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Add New Vehicle</h1>
+            <p>Enter the vehicle details to register it in the system.</p>
+        </div>
+
+        <a href="{{ url_for('vehicle.manage_vehicles') }}"
+           class="btn btn-secondary">
+            Back to Vehicles
+        </a>
+    </div>
+
+    <div class="form-container admin-form-container">
+
+        <form method="POST"
+              action="{{ url_for('vehicle.add_vehicle') }}"
+              class="vehicle-form">
+
+            <div class="form-section">
+                <h2>Basic Vehicle Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="registration_number">
+                            Registration Number
+                        </label>
+                        <input
+                            type="text"
+                            id="registration_number"
+                            name="registration_number"
+                            placeholder="e.g. WB01AB1234"
+                            value="{{ request.form.get('registration_number', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="brand">Brand</label>
+                        <input
+                            type="text"
+                            id="brand"
+                            name="brand"
+                            placeholder="e.g. Toyota"
+                            value="{{ request.form.get('brand', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input
+                            type="text"
+                            id="model"
+                            name="model"
+                            placeholder="e.g. Innova Crysta"
+                            value="{{ request.form.get('model', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicle_type">Vehicle Type</label>
+                        <select id="vehicle_type" name="vehicle_type" required>
+                            <option value="">Select vehicle type</option>
+                            {% for vehicle_type in ['car', 'suv', 'van', 'luxury', 'hatchback', 'sedan'] %}
+                            <option value="{{ vehicle_type }}"
+                                {% if request.form.get('vehicle_type') == vehicle_type %}selected{% endif %}>
+                                {{ vehicle_type|capitalize }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">Manufacturing Year</label>
+                        <input
+                            type="number"
+                            id="year"
+                            name="year"
+                            min="1990"
+                            max="2035"
+                            value="{{ request.form.get('year', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="colour">Colour</label>
+                        <input
+                            type="text"
+                            id="colour"
+                            name="colour"
+                            placeholder="e.g. White"
+                            value="{{ request.form.get('colour', '') }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Vehicle Specifications</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="fuel_type">Fuel Type</label>
+                        <select id="fuel_type" name="fuel_type" required>
+                            <option value="">Select fuel type</option>
+                            {% for fuel in ['petrol', 'diesel', 'electric', 'hybrid', 'cng'] %}
+                            <option value="{{ fuel }}"
+                                {% if request.form.get('fuel_type') == fuel %}selected{% endif %}>
+                                {{ fuel|capitalize }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transmission">Transmission</label>
+                        <select id="transmission" name="transmission" required>
+                            <option value="">Select transmission</option>
+                            {% for transmission in ['manual', 'automatic'] %}
+                            <option value="{{ transmission }}"
+                                {% if request.form.get('transmission') == transmission %}selected{% endif %}>
+                                {{ transmission|capitalize }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="seating_capacity">Seating Capacity</label>
+                        <input
+                            type="number"
+                            id="seating_capacity"
+                            name="seating_capacity"
+                            min="1"
+                            max="20"
+                            value="{{ request.form.get('seating_capacity', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="daily_rate">Daily Rental Rate (£)</label>
+                        <input
+                            type="number"
+                            id="daily_rate"
+                            name="daily_rate"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="e.g. 45.00"
+                            value="{{ request.form.get('daily_rate', '') }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Additional Information</h2>
+
+                <div class="form-group">
+                    <label for="description">Vehicle Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        placeholder="Enter vehicle features and additional information"
+                    >{{ request.form.get('description', '') }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Vehicle Image Path</label>
+                    <input
+                        type="text"
+                        id="image"
+                        name="image"
+                        placeholder="e.g. images/vehicles/toyota_innova.jpg"
+                        value="{{ request.form.get('image', '') }}"
+                    >
+                    <small>Enter the image path relative to the static folder.</small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Save Vehicle
+                </button>
+
+                <a href="{{ url_for('vehicle.manage_vehicles') }}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}
